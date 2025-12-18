@@ -132,6 +132,15 @@
         </div>
       </div>
     </div>
+
+    <!-- Notifications (example placement) -->
+    <div class="navbar-notifications">
+      <span class="badge">{{ notifications.length }}</span>
+      <!-- Example list (optional) -->
+      <ul v-if="notifications.length">
+        <li v-for="(n, i) in notifications" :key="i">{{ n.title }}</li>
+      </ul>
+    </div>
   </header>
 </template>
 
@@ -145,6 +154,7 @@ import {
   logout,
 } from "../services/userServices";
 import { useToast } from "../utils/toast";
+import { useLocalStorage } from '../';
 
 const router = useRouter();
 const { toastSuccess } = useToast();
@@ -190,6 +200,12 @@ const onLogout = () => {
   toastSuccess("Logged out");
   router.push("/login");
 };
+
+// Use a typed structure for notifications (adjust shape as needed)
+type NotificationItem = { id: string; title: string; read?: boolean };
+
+// Bind notifications to localStorage
+const notifications = useLocalStorage<NotificationItem[]>('notifications', []);
 
 onMounted(() => {
   window.addEventListener("auth:changed", handleAuthChanged as EventListener);
